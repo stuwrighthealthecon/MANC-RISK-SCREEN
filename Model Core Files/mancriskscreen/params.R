@@ -134,15 +134,28 @@ biopsy_rate <- 0.506 #Proportion of referrals without cancer that have biopsy
 #### Drug data ####
 
 # First bring in log hazard ratios from networked analysis
-loghaz_ests <- readRDS("Data/PreventionOutputs.RDS")
-efficacy_ests <- loghaz_ests[1]
-dropout_ests <- loghaz_ests[4]
+posterior_samples <- readRDS("Data/posterior_outputs.rds")
 
 # Extract parameters for multivariate normal draws
-efficacy_mu <- efficacy_ests$AnyBC$means %>% as.numeric()
-efficacy_sigma <- efficacy_ests$AnyBC$vcov %>% as.matrix()
-dropout_mu <- dropout_ests$Adherence$means %>% as.numeric()
-dropout_sigma <- dropout_ests$Adherence$vcov %>% as.matrix()
+efficacy_samples <- posterior_samples$post_HRs[[1]] %>%
+  dplyr::select(c(HR_Tam_v_Plac,
+           HR_Anas_v_Plac)) %>%
+  mutate(Tamoxifen = HR_Tam_v_Plac,
+         Anastrozole = HR_Anas_v_Plac) %>%
+  dplyr::select(-c(HR_Tam_v_Plac,
+            HR_Anas_v_Plac))
+ana_eff <- efficacy_samples$Anastrozole %>% mean()
+tam_eff <- efficacy_samples$Tamoxifen %>% mean()
+
+dropout_samples <- posterior_samples$post_HRs[[2]] %>%
+  dplyr::select(c(HR_Tam_v_Plac,
+           HR_Anas_v_Plac)) %>%
+  mutate(Tamoxifen = HR_Tam_v_Plac,
+         Anastrozole = HR_Anas_v_Plac) %>%
+  dplyr::select(-c(HR_Tam_v_Plac,
+            HR_Anas_v_Plac))
+ana_dropout_rate_unscaled <- dropout_samples$Anastrozole %>% mean()
+tam_dropout_rate_unscaled <- dropout_samples$Tamoxifen %>% mean()
 
 # Fit a Weibull distribution to data in Incidence_Mortality. Drug acts to change scale parameter.
 weibull_fit <- sample(
@@ -155,19 +168,13 @@ weibull_fit <- sample(
 inc_scale <- weibull_fit$estimate["scale"]
 inc_shape <- weibull_fit$estimate["shape"]
 
-ana_eff <- exp(efficacy_ests$AnyBC$means$Anastrozole)
-tam_eff <- exp(efficacy_ests$AnyBC$means$Tamoxifen)
-
 full_course_len <- 5
 
 # Assume constant drop out rate with 77% of individuals reaching 5yr mark
 tam_completion_prob <- .77
 
 # Estimate Anastrozole completion probability from Tamoxifen estimate and hazard ratios:
-ana_completion_prob <- exp(
-  dropout_ests$Adherence$means$Anastrozole -
-    dropout_ests$Adherence$means$Tamoxifen
-) *
+ana_completion_prob <- (ana_dropout_rate_unscaled / tam_dropout_rate_unscaled) *
   tam_completion_prob
 
 completion_prob <- c(ana_completion_prob, tam_completion_prob)

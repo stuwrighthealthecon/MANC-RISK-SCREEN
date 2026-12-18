@@ -38,13 +38,24 @@ PSA_log_norm_sd <- c(1.31, 0.11)
 # Chemoprevention Drug parameters
 
 # First bring in log hazard ratios from networked analysis
-loghaz_ests <- readRDS("Data/PreventionOutputs.RDS")
+posterior_samples <- readRDS("Data/posterior_outputs.rds")
 
 # Extract parameters for multivariate normal draws
-efficacy_mu <- efficacy_ests$AnyBC$means %>% as.numeric()
-efficacy_sigma <- efficacy_ests$AnyBC$vcov %>% as.matrix()
-dropout_mu <- dropout_ests$Adherence$means %>% as.numeric()
-dropout_sigma <- dropout_ests$Adherence$vcov %>% as.matrix()
+efficacy_samples <- posterior_samples$post_HRs[[1]] %>%
+  dplyr::select(c(HR_Tam_v_Plac,
+           HR_Anas_v_Plac)) %>%
+  mutate(Tamoxifen = HR_Tam_v_Plac,
+         Anastrozole = HR_Anas_v_Plac) %>%
+  dplyr::select(-c(HR_Tam_v_Plac,
+            HR_Anas_v_Plac))
+
+adherence_samples <- posterior_samples$post_HRs[[2]] %>%
+  dplyr::select(c(HR_Tam_v_Plac,
+           HR_Anas_v_Plac)) %>%
+  mutate(Tamoxifen = HR_Tam_v_Plac,
+         Anastrozole = HR_Anas_v_Plac) %>%
+  dplyr::select(-c(HR_Tam_v_Plac,
+            HR_Anas_v_Plac))
 
 #Drug uptake parameters
 PSA_uptake_1 <- c(.71, .1)

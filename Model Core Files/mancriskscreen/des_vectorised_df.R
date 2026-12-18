@@ -481,13 +481,25 @@ run_des_vectorised <- function(risk_df,
   }
   
   if (PSA == 0) {
-    save(results,
-         file = paste(det_output_path, "Determ_", screen_strategy, "_", ii,
-                      ".Rdata", sep = ""))
+    if (PREVENTATIVE_DRUG==FALSE){
+      save(results,
+           file = paste(det_output_path, "Determ_", screen_strategy, "_", ii,
+                        ".Rdata", sep = ""))
+    }else{
+      save(results,
+           file = paste(det_output_path, "Determ_", screen_strategy, "_1_", ii,
+                        ".Rdata", sep = ""))
+      }
   } else {
-    save(results,
-         file = paste(psa_output_path, "PSA_", screen_strategy, "_", ii,
-                      ".Rdata", sep = ""))
+    if (PREVENTATIVE_DRUG==FALSE){
+      save(results,
+           file = paste(psa_output_path, "PSA_", screen_strategy, "_", ii,
+                        ".Rdata", sep = ""))
+    }else{
+      save(results,
+           file = paste(psa_output_path, "PSA_", screen_strategy, "_1_", ii,
+                        ".Rdata", sep = ""))
+      }
   }
   
   return(results)

@@ -175,11 +175,13 @@ create_sample <- function(PSA = 0, intervals = 0, seed = 1, screen_strategy) {
       PSA_log_norm_sd <- rnorm(mcruns, PSA_log_norm_sd[1], PSA_log_norm_sd[2])
 
       #Chemoprevention drug parameters
+      
+      drug_sample <- sample(nrow(efficacy_samples),
+                            mcruns,
+                            replace = TRUE)
 
-      PSA_eff <- mvrnorm(mcruns, efficacy_mu, efficacy_sigma) %>%
-        data.frame()
-      PSA_dropout <- mvrnorm(mcruns, dropout_mu, dropout_sigma) %>%
-        data.frame()
+      PSA_eff <- efficacy_samples[drug_sample, ]
+      PSA_dropout <- adherence_samples[drug_sample, ]
 
       #Drug uptake parameters
 
@@ -241,13 +243,17 @@ create_sample <- function(PSA = 0, intervals = 0, seed = 1, screen_strategy) {
       )
       PSA_log_norm_sd <- rnorm(mcruns, PSA_log_norm_sd[1], PSA_log_norm_sd[2])
 
-      #Drug parameters
-
-      PSA_eff <- mvrnorm(mcruns, efficacy_mu, efficacy_sigma) %>%
-        data.frame()
-      PSA_dropout <- mvrnorm(mcruns, dropout_mu, dropout_sigma) %>%
-        data.frame()
-
+      #Chemoprevention drug parameters
+      
+      drug_sample <- sample(nrow(efficacy_samples),
+                            mcruns,
+                            replace = TRUE)
+      
+      PSA_eff <- efficacy_samples[drug_sample, ]
+      PSA_dropout <- adherence_samples[drug_sample, ]
+      
+      #Drug uptake parameters
+      
       PSA_uptake_1 <- rnorm(mcruns, PSA_uptake_1[1], PSA_uptake_1[2])
       PSA_uptake_2 <- rnorm(mcruns, PSA_uptake_2[1], PSA_uptake_2[2])
 
@@ -560,14 +566,16 @@ create_sample_with_misclass <- function(
       PSA_log_norm_sd <- rnorm(mcruns, PSA_log_norm_sd[1], PSA_log_norm_sd[2])
 
       #Chemoprevention drug parameters
-
-      PSA_eff <- mvrnorm(mcruns, efficacy_mu, efficacy_sigma) %>%
-        data.frame()
-      PSA_dropout <- mvrnorm(mcruns, dropout_mu, dropout_sigma) %>%
-        data.frame()
-
+      
+      drug_sample <- sample(nrow(efficacy_samples),
+                            mcruns,
+                            replace = TRUE)
+      
+      PSA_eff <- efficacy_samples[drug_sample, ]
+      PSA_dropout <- adherence_samples[drug_sample, ]
+      
       #Drug uptake parameters
-
+      
       PSA_uptake_1 <- rnorm(mcruns, PSA_uptake_1[1], PSA_uptake_1[2])
       PSA_uptake_2 <- rnorm(mcruns, PSA_uptake_2[1], PSA_uptake_2[2])
 
@@ -626,13 +634,17 @@ create_sample_with_misclass <- function(
       )
       PSA_log_norm_sd <- rnorm(mcruns, PSA_log_norm_sd[1], PSA_log_norm_sd[2])
 
-      #Drug parameters
-
-      PSA_eff <- mvrnorm(mcruns, efficacy_mu, efficacy_sigma) %>%
-        data.frame()
-      PSA_dropout <- mvrnorm(mcruns, dropout_mu, dropout_sigma) %>%
-        data.frame()
-
+      #Chemoprevention drug parameters
+      
+      drug_sample <- sample(nrow(efficacy_samples),
+                            mcruns,
+                            replace = TRUE)
+      
+      PSA_eff <- efficacy_samples[drug_sample, ]
+      PSA_dropout <- adherence_samples[drug_sample, ]
+      
+      #Drug uptake parameters
+      
       PSA_uptake_1 <- rnorm(mcruns, PSA_uptake_1[1], PSA_uptake_1[2])
       PSA_uptake_2 <- rnorm(mcruns, PSA_uptake_2[1], PSA_uptake_2[2])
 
